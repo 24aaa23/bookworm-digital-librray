@@ -1,0 +1,92 @@
+<!-- templates/partials/_metrics.html -->
+<div class="row g-3">
+  <!-- Total Students -->
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body py-3">
+        <div class="h4 mb-0">{{ metrics.total_students }}</div>
+        <div class="text-muted small">Students</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suspended -->
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body py-3">
+        <div class="h4 mb-0">{{ metrics.total_suspended }}</div>
+        <div class="text-muted small">Suspended</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dues -->
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body py-3">
+        <div class="h4 mb-0">₹{{ metrics.total_dues }}</div>
+        <div class="text-muted small">Total Dues</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Received -->
+  <div class="col-6 col-md-3">
+    <div class="card text-center">
+      <div class="card-body py-3">
+        <div class="h4 mb-0">₹{{ metrics.total_received }}</div>
+        <div class="text-muted small">Total Received</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <!-- Gender split -->
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header py-2"><strong>Gender</strong></div>
+      <div class="card-body py-3">
+        <div class="d-flex justify-content-between"><span>Male</span><span>{{ metrics.gender.male }}</span></div>
+        <div class="d-flex justify-content-between"><span>Female</span><span>{{ metrics.gender.female }}</span></div>
+        <div class="d-flex justify-content-between"><span>Other/NA</span><span>{{ metrics.gender.other }}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expirations -->
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header py-2"><strong>Expiring Passes</strong></div>
+      <div class="card-body py-3">
+        <div class="d-flex justify-content-between"><span>Within 1–3 days</span><span>{{ metrics.expirations.soon_1_3 }}</span></div>
+        <div class="d-flex justify-content-between"><span>Within 4–7 days</span><span>{{ metrics.expirations.soon_4_7 }}</span></div>
+        <div class="d-flex justify-content-between"><span>Within this month</span><span>{{ metrics.expirations.within_month }}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent admissions -->
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-header py-2"><strong>Recent Admissions (24h)</strong></div>
+      <div class="list-group list-group-flush">
+        {% if recent_students %}
+          {% for s in recent_students %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-semibold">{{ s.name }}</div>
+                <div class="small text-muted">{{ s.phone or '-' }}</div>
+              </div>
+              <div class="small text-muted">
+                {{ (s.created_at or '') }}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="list-group-item text-muted">No recent students.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

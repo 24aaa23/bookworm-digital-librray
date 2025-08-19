@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Reports</h3>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <div class="text-muted small">This Month</div>
+      <div class="h4">₹ {{ month_total }}</div>
+    </div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="card"><div class="card-body">
+      <div class="text-muted small">This Year</div>
+      <div class="h4">₹ {{ year_total }}</div>
+    </div></div>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><strong>Monthly totals (last 12)</strong></div>
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead><tr><th>Month</th><th>Total (₹)</th></tr></thead>
+      <tbody>
+        {% for m in monthly %}
+          <tr><td>{{ m.month }}</td><td>{{ m.total }}</td></tr>
+        {% else %}
+          <tr><td colspan="2" class="text-muted">No data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header"><strong>Recent payments</strong></div>
+  <div class="table-responsive">
+    <table class="table table-striped mb-0">
+      <thead><tr><th>Date</th><th>Student</th><th>Month For</th><th>Amount</th><th>Method</th></tr></thead>
+      <tbody>
+        {% for p, s in recent %}
+          <tr>
+            <td>{{ p.paid_on }}</td>
+            <td><a href="{{ url_for('students.student_profile', student_id=s.id) }}">{{ s.name }}</a></td>
+            <td>{{ p.month_for }}</td>
+            <td>₹ {{ p.amount }}</td>
+            <td>{{ p.method }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-muted">No payments yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

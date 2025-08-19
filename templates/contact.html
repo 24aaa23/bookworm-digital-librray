@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header"><strong>Contact</strong></div>
+  <div class="card-body">
+    {% if phone %}
+      <p class="mb-0">Phone: <strong>{{ phone }}</strong></p>
+    {% else %}
+      <p class="text-muted mb-0">No contact phone configured yet. Set it in Settings.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">{{ student.name }}</h3>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('students.renew_validity', student_id=student.id) }}">Renew</a>
+    <a class="btn btn-outline-info" href="{{ url_for('students.student_id_card', student_id=student.id) }}" target="_blank">ID Card</a>
+    <a class="btn btn-outline-secondary" href="{{ url_for('students.toggle_disable', student_id=student.id) }}">
+      {{ 'Enable' if student.is_disabled else 'Disable' }}
+    </a>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Details</strong></div>
+      <div class="card-body">
+        <div><strong>Phone:</strong> {{ student.phone or '-' }}</div>
+        <div><strong>Monthly Fee:</strong> ₹ {{ student.monthly_fee or 0 }}</div>
+        <div><strong>Gender:</strong> {{ student.gender or '-' }}</div>
+        <div><strong>Address:</strong> {{ student.address or '-' }}</div>
+        <div><strong>Validity:</strong>
+          {% if student.validity_from %}{{ student.validity_from }}{% endif %}
+          {% if student.validity_to %} → {{ student.validity_to }}{% endif %}
+        </div>
+        <div><strong>Status:</strong>
+          {% if student.is_disabled %}<span class="badge bg-secondary">Disabled</span>
+          {% else %}<span class="badge bg-success">Active</span>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Dues</strong></div>
+      <div class="card-body">
+        <div><strong>Months Due:</strong> {{ dues.months_due }}</div>
+        <div><strong>Amount Due:</strong> ₹ {{ dues.amount_due }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Active Assignments</strong></div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Shift</th><th>Seat</th><th>Start</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for a in active_assignments %}
+              <tr>
+                <td>{{ a.shift.name }}</td>
+                <td>{{ a.seat_id }}</td>
+                <td>{{ a.start_date }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('main.vacate_seat') }}">
+                    <input type="hidden" name="seat_id" value="{{ a.seat_id }}">
+                    <input type="hidden" name="shift_id" value="{{ a.shift_id }}">
+                    <button class="btn btn-sm btn-outline-danger">Vacate</button>
+                  </form>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-muted">No active seat.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Payments</strong></div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead><tr><th>Date</th><th>Month For</th><th>Amount</th><th>Method</th></tr></thead>
+            <tbody>
+              {% for p in payments %}
+              <tr>
+                <td>{{ p.paid_on }}</td>
+                <td>{{ p.month_for }}</td>
+                <td>₹ {{ p.amount }}</td>
+                <td>{{ p.method or '-' }}</td>
+              </tr>
+              {% else %}
+              <tr><td colspan="4" class="text-muted">No payments recorded.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

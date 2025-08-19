@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Settings</h3>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Create New Library</strong></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('settings.settings_view') }}" class="row g-2">
+          <input type="hidden" name="form" value="branch_add">
+          <div class="col-8">
+            <label class="form-label">Name</label>
+            <input name="name" class="form-control" placeholder="Branch / Library name">
+          </div>
+          <div class="col-4">
+            <label class="form-label">Seats</label>
+            <input name="seat_capacity" type="number" min="1" class="form-control" value="50">
+          </div>
+          <div class="col-8">
+            <label class="form-label">Address</label>
+            <input name="address" class="form-control">
+          </div>
+          <div class="col-4">
+            <label class="form-label">Phone</label>
+            <input name="phone" class="form-control">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary">Create & Select</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header"><strong>Branding</strong></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('settings.settings_view') }}" class="row g-2">
+          <input type="hidden" name="form" value="library">
+          <div class="col-6">
+            <label class="form-label">Brand Name</label>
+            <input name="brand_name" class="form-control" value="{{ lib.brand_name if lib else '' }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Logo URL</label>
+            <input name="logo_url" class="form-control" value="{{ lib.logo_url if lib else '' }}">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Receipt Footer</label>
+            <input name="receipt_footer" class="form-control" value="{{ lib.receipt_footer if lib else '' }}">
+          </div>
+          <div class="col-6">
+            <label class="form-label">Contact Phone</label>
+            <input name="contact_phone" class="form-control" value="{{ lib.contact_phone if lib else '' }}">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-outline-primary">Save Branding</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <strong>Current Library: {{ current.name }}</strong>
+        <span>Seats: {{ current.seat_capacity }}</span>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('settings.settings_view') }}" class="row g-2 mb-3">
+          <input type="hidden" name="form" value="branch_update">
+          <div class="col-8">
+            <label class="form-label">Name</label>
+            <input name="name" class="form-control" value="{{ current.name }}">
+          </div>
+          <div class="col-4">
+            <label class="form-label">Seats</label>
+            <input name="seat_capacity" type="number" min="1" class="form-control" value="{{ current.seat_capacity }}">
+          </div>
+          <div class="col-8">
+            <label class="form-label">Address</label>
+            <input name="address" class="form-control" value="{{ current.address or '' }}">
+          </div>
+          <div class="col-4">
+            <label class="form-label">Phone</label>
+            <input name="phone" class="form-control" value="{{ current.phone or '' }}">
+          </div>
+          <div class="col-12">
+            <button class="btn btn-outline-secondary">Update Library</button>
+          </div>
+        </form>
+
+        <hr>
+
+        <h6 class="mb-2">Shifts</h6>
+        <form method="post" action="{{ url_for('settings.settings_view') }}" class="row g-2 align-items-end">
+          <input type="hidden" name="form" value="shift_add">
+          <div class="col-4"><label class="form-label">Name</label><input name="name" class="form-control" placeholder="Morning"></div>
+          <div class="col-3"><label class="form-label">Start</label><input name="start_time" type="time" class="form-control" required></div>
+          <div class="col-3"><label class="form-label">End</label><input name="end_time" type="time" class="form-control" required></div>
+          <div class="col-2"><label class="form-label">Fee</label><input name="fee" type="number" class="form-control" value="0"></div>
+          <div class="col-12 mt-2"><button class="btn btn-primary">Add Shift</button></div>
+        </form>
+
+        <div class="table-responsive mt-3">
+          <table class="table table-sm table-striped">
+            <thead><tr><th>Name</th><th>Time</th><th>Fee</th><th></th></tr></thead>
+            <tbody>
+            {% for s in shifts %}
+              <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ '%02d:%02d'|format(s.start_time.hour, s.start_time.minute) }}–{{ '%02d:%02d'|format(s.end_time.hour, s.end_time.minute) }}</td>
+                <td>₹ {{ s.fee }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('settings.settings_view') }}">
+                    <input type="hidden" name="form" value="shift_delete">
+                    <input type="hidden" name="shift_id" value="{{ s.id }}">
+                    <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete shift {{ s.name }}?')">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% else %}
+              <tr><td colspan="4" class="text-muted">No shifts yet.</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ID Card — {{ student.name }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .card { width: 320px; border:1px solid #333; padding:16px; border-radius:8px; }
+    .brand { font-weight:700; font-size:18px; margin-bottom:6px; }
+    .photo { width:100%; height:160px; background:#eee; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+    .row { margin:4px 0 }
+    .lbl { width:100px; display:inline-block; color:#555 }
+  </style>
+</head>
+<body onload="window.print()">
+  <div class="card">
+    <div class="brand">{{ brand_name }}</div>
+    <div class="photo">
+      {% if student.photo_url %}
+        <img src="{{ student.photo_url }}" style="max-width:100%; max-height:100%">
+      {% else %}
+        No Photo
+      {% endif %}
+    </div>
+    <div class="row"><span class="lbl">Name</span> {{ student.name }}</div>
+    <div class="row"><span class="lbl">Phone</span> {{ student.phone or '-' }}</div>
+    <div class="row"><span class="lbl">Valid To</span> {{ student.validity_to or '-' }}</div>
+    <div class="row"><span class="lbl">Branch</span> {{ student.branch.name if student.branch else '-' }}</div>
+  </div>
+</body>
+</html>

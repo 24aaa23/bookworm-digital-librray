@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if student else 'New' }} Student{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">{{ 'Edit' if student else 'New' }} Student</h3>
+
+<form method="post" action="{% if student %}{{ url_for('students.edit_student', student_id=student.id) }}{% else %}{{ url_for('students.new_student') }}{% endif %}">
+  <div class="row g-3">
+    <div class="col-md-6">
+      <label class="form-label">Name</label>
+      <input name="name" class="form-control" value="{{ student.name if student else '' }}" required>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Phone</label>
+      <input name="phone" class="form-control" value="{{ student.phone if student else '' }}">
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Monthly Fee</label>
+      <input name="monthly_fee" type="number" min="0" class="form-control" value="{{ student.monthly_fee if student else 0 }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Gender</label>
+      <select name="gender" class="form-select">
+        <option value="">--</option>
+        <option value="Male" {% if student and student.gender=='Male' %}selected{% endif %}>Male</option>
+        <option value="Female" {% if student and student.gender=='Female' %}selected{% endif %}>Female</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Reserved Seat</label>
+      <select name="reserved" class="form-select">
+        <option value="" {% if not student or not student.reserved %}selected{% endif %}>No</option>
+        <option value="on" {% if student and student.reserved %}selected{% endif %}>Yes</option>
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Address</label>
+      <input name="address" class="form-control" value="{{ student.address if student else '' }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Photo URL</label>
+      <input name="photo_url" class="form-control" value="{{ student.photo_url if student else '' }}">
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Validity From</label>
+      <input name="validity_from" type="date" class="form-control" value="{{ student.validity_from if student and student.validity_from }}">
+    </div>
+    <div class="col-md-6">
+      <label class="form-label">Validity To</label>
+      <input name="validity_to" type="date" class="form-control" value="{{ student.validity_to if student and student.validity_to }}">
+    </div>
+
+    <div class="col-12 d-flex gap-2">
+      <button class="btn btn-primary">{{ 'Update' if student else 'Create' }}</button>
+      <a class="btn btn-secondary" href="{{ url_for('students.list') }}">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

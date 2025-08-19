@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Dashboard — {{ current_branch.name if current_branch else '' }}</h3>
+
+  <!-- SHIFT SELECTOR (no form submit) -->
+  <div class="d-flex gap-2 align-items-center">
+    <label class="col-form-label me-2">Shift</label>
+    <select id="shift-select" class="form-select">
+      {% for s in shifts %}
+        <option value="{{ s.id }}" {% if current_shift and s.id == current_shift.id %}selected{% endif %}>
+          {{ s.name }} ({{ s.start_time.strftime('%H:%M') }}–{{ s.end_time.strftime('%H:%M') }})
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+</div>
+
+<div id="metrics" class="mb-4">
+  <div class="text-muted">Loading metrics…</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between">
+        <strong>Seat Map</strong>
+        <span>Capacity: {{ seat_count }}</span>
+      </div>
+      <div class="card-body">
+
+        <!-- SEAT GRID WRAPPER (initial render + later AJAX swaps) -->
+        <div id="seat-grid-wrapper">
+          {% include 'partials/_seat_grid.html' %}
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header"><strong>Assign Seat</strong></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('main.assign_seat') }}">
+          <div class="mb-2">
+            <label class="form-label">Seat #</label>
+            <input id="assign-seat-id" name="seat_id" type="number" class="form-control" min="1" max="{{ seat_count }}" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Student</label>
+            <select name="student_id" class="form-select" required>
+              <option value="">-- choose --</option>
+              {% for s in students %}
+                <option value="{{ s.id }}">{{ s.name }} ({{ s.phone or '-' }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <!-- keeps selected shift; JS will update this when you change the selector -->
+          <input id="assign-shift-id" type="hidden" name="shift_id" value="{{ current_shift.id if current_shift else '' }}">
+          <button class="btn btn-primary w-100">Assign</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><strong>Vacate Seat</strong></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('main.vacate_seat') }}">
+          <div class="mb-2">
+            <label class="form-label">Seat #</label>
+            <input id="vacate-seat-id" name="seat_id" type="number" class="form-control" min="1" max="{{ seat_count }}" required>
+          </div>
+          <!-- keeps selected shift; JS will update this when you change the selector -->
+          <input id="vacate-shift-id" type="hidden" name="shift_id" value="{{ current_shift.id if current_shift else '' }}">
+          <button class="btn btn-outline-danger w-100">Vacate</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function pickSeat(n){
+  const a = document.getElementById('assign-seat-id');
+  const v = document.getElementById('vacate-seat-id');
+  if (a) a.value = n;
+  if (v) v.value = n;
+}
+
+// Load metrics once (kept as-is)
+fetch('{{ url_for("main.dashboard_metrics") }}')
+  .then(r => r.text())
+  .then(html => { document.getElementById('metrics').innerHTML = html; })
+  .catch(() => { document.getElementById('metrics').innerHTML = '<div class="alert alert-warning">Metrics unavailable.</div>'; });
+
+// Shift-only refresh (AJAX)
+const shiftSelect = document.getElementById('shift-select');
+const seatWrapper = document.getElementById('seat-grid-wrapper');
+
+async function refreshSeatsFor(shiftId){
+  // update hidden shift ids in both forms
+  document.getElementById('assign-shift-id').value = shiftId;
+  document.getElementById('vacate-shift-id').value = shiftId;
+
+  // quick skeleton while loading
+  seatWrapper.innerHTML = '<div class="text-muted p-3">Loading seats…</div>';
+
+  try {
+    const url = '{{ url_for("main.dashboard_shift_fragment") }}' + '?shift_id=' + encodeURIComponent(shiftId) + '&_=' + Date.now();
+    const res = await fetch(url, { headers: { 'X-Requested-With': 'fetch' }});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const html = await res.text();
+    seatWrapper.innerHTML = html;
+  } catch (e) {
+    seatWrapper.innerHTML = '<div class="alert alert-danger m-2">Failed to load seats.</div>';
+  }
+}
+
+shiftSelect?.addEventListener('change', () => refreshSeatsFor(shiftSelect.value));
+</script>
+{% endblock %}

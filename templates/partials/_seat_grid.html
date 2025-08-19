@@ -1,0 +1,26 @@
+<!-- templates/partials/_seat_grid.html -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between">
+    <strong>
+      Seat Map
+      {% if current_shift %} — {{ current_shift.name }} {% endif %}
+    </strong>
+    <span>Capacity: {{ seat_count }}</span>
+  </div>
+  <div class="card-body">
+    <div class="seat-grid">
+      {% for i in range(1, seat_count + 1) %}
+        {% set s = occupied.get(i) %}
+        <div class="seat {% if s %}occupied{% else %}vacant{% endif %}" onclick="pickSeat({{ i }})">
+          <div class="fw-bold">Seat {{ i }}</div>
+          {% if s %}
+            <div class="small">{{ s.name }}</div>
+            <div class="small text-muted">{{ s.phone }}</div>
+          {% else %}
+            <div class="small">Vacant</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

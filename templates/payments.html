@@ -1,0 +1,122 @@
+
+{% extends 'base.html' %}
+{% block title %}Payments{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Payments</h3>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header"><strong>Add Payment</strong></div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('payments.payments_view') }}" class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Student</label>
+        <select name="student_id" class="form-select" required>
+          <option value="">-- choose --</option>
+          {% for s in students %}
+            <option value="{{ s.id }}">{{ s.name }} ({{ s.phone or '-' }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Amount</label>
+        <input name="amount" type="number" min="0" class="form-control" required>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Month For</label>
+
+        <!-- Visible dropdown (filled via JS with last 12 months) -->
+        <select id="month_choice" class="form-select" required></select>
+
+        <!-- Hidden field actually submitted (YYYY-MM) -->
+        <input type="hidden" name="month_for" id="month_for_hidden" required>
+
+        <!-- No-JS fallback -->
+        <noscript>
+          <input name="month_for" type="month" class="form-control" required>
+        </noscript>
+      </div>
+
+      <div class="col-md-2">
+        <label class="form-label">Method</label>
+        <select name="method" class="form-select">
+          <option>Cash</option>
+          <option>Online</option>
+          <option>UPI</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="col-md-12">
+        <label class="form-label">Notes</label>
+        <input name="notes" class="form-control">
+      </div>
+
+      <div class="col-md-12">
+        <button class="btn btn-primary">Save Payment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Paid On</th>
+        <th>Student</th>
+        <th>Month</th>
+        <th>Amount</th>
+        <th>Method</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p, s in rows %}
+      <tr>
+        <td>{{ p.paid_on }}</td>
+        <td><a href="{{ url_for('students.student_profile', student_id=s.id) }}">{{ s.name }}</a></td>
+        <td>{{ p.month_for }}</td>
+        <td>₹ {{ p.amount }}</td>
+        <td>{{ p.method }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-muted">No payments yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const sel = document.getElementById('month_choice');
+  const hidden = document.getElementById('month_for_hidden');
+  if (!sel || !hidden) return;
+
+  const monthNames = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const now = new Date();
+
+  // Build options for the last 12 months (current month first)
+  for (let i = 0; i < 12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, "0"); // 01..12
+
+    const opt = document.createElement("option");
+    opt.value = `${year}-${month}`; // YYYY-MM submitted to backend
+    opt.textContent = `${monthNames[d.getMonth()]} ${year}`;
+    if (i === 0) opt.selected = true; // default current month
+    sel.appendChild(opt);
+  }
+
+  function syncHidden() { hidden.value = sel.value; }
+  sel.addEventListener("change", syncHidden);
+  syncHidden();
+})();
+</script>
+{% endblock %}
