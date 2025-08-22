@@ -1,14 +1,13 @@
 # app/blueprints/main.py
-# app/blueprints/main.py
 from flask import (
     Blueprint, render_template, request, redirect, url_for,
     flash, jsonify, session, g
 )
-from datetime import date,timedelta  # <-- add this line
-from sqlalchemy import func, text, or_, and_
+from datetime import date, timedelta, datetime
+from sqlalchemy import extract, func, text, or_, and_
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError, InvalidRequestError
 from app.extensions import db
-from app.models import Student, Shift, Assignment, Payment, Branch
+from app.models import Student, Shift, Assignment, Payment, Branch, LibrarySettings
 from app.bootstrap import get_current_branch
 
 
@@ -56,6 +55,7 @@ def dashboard():
         students=students,
         current_branch=branch,
     )
+
 @bp.get("/dashboard/metrics")
 def dashboard_metrics():
     """Return metrics fragment used by the dashboard (AJAX)."""
@@ -159,20 +159,20 @@ def dashboard_metrics():
         .filter(
             Student.branch_id == branch.id,
             Student.validity_to.isnot(None),
-            func.month(Student.validity_to) == today.month,
-            func.year(Student.validity_to) == today.year,
+            extract('month', Student.validity_to) == today.month,
+            extract('year',  Student.validity_to) == today.year,
             Student.validity_to >= today,
         )
         .scalar()
         or 0
     )
 
-    # Recent admissions (last 24h)
+    # Recent admissions (last 24h) — portable across MySQL/Postgres
     recent_students = (
         Student.query
         .filter(
             Student.branch_id == branch.id,
-            Student.created_at >= func.now() - text("INTERVAL 1 DAY"),
+            Student.created_at >= (datetime.utcnow() - timedelta(days=1)),
         )
         .order_by(Student.created_at.desc())
         .limit(10)
@@ -301,11 +301,12 @@ def vacate_seat():
     (
         db.session.query(Assignment)
         .filter_by(seat_id=seat_id, shift_id=shift_id, is_active=True)
-        .update({"is_active": False, "end_date": func.curdate()})
+        .update({"is_active": False, "end_date": date.today()})
     )
     db.session.commit()
     flash("Seat vacated", "success")
     return redirect(url_for("main.dashboard", shift_id=shift_id))
+
 @bp.get("/contact")
 def contact():
     """Simple contact page used by base.html nav."""
